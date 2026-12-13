@@ -1,0 +1,36 @@
+<section class="container" style="max-width:960px;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<div style="text-align:center;margin:24px 0">
+<img src="banner.png" alt="Mobile Payroll" style="max-width:100%;border-radius:12px"/>
+</div>
+<p class="lead">Payslips of employees in the MobileDoo app (Odoo Enterprise payroll or OCA payroll).</p>
+<p>Odoo 17 addon of <a href="https://github.com/MobileDoo" target="_blank">MobileDoo</a> (<code>mobile_payroll</code>).</p>
+<h3 style="color:#4f46e5;margin-top:32px">Overview</h3>
+<p>Payslips in the MobileDoo app. Employees read their own confirmed payslips; payroll officers look up everybody's. The addon is <strong>optional</strong>: install it once the company runs payroll in Odoo, with <strong>Odoo Enterprise <code>hr_payroll</code></strong> or the free <strong>OCA <code>payroll</code></strong> (both keep payslips in <code>hr.payslip</code>). Without a payroll module it does nothing, and the <code>payroll</code> feature simply does not appear.</p>
+<h3 style="color:#4f46e5;margin-top:32px">Features</h3>
+<ul><li><strong>My payslips</strong>: period, net pay, earnings and deductions, only for confirmed payslips (<code>done</code>, <code>paid</code>), never drafts or refunds.</li><li><strong>All payslips</strong> for payroll officers, filtered by year and searchable, under their normal Odoo rights.</li><li>Detail lines in payslip order with their kind (<code>earning</code>, <code>deduction</code>, <code>gross</code>, <code>net</code>, <code>other</code>); company-cost lines (<code>COMP</code>) and lines that do not appear on the payslip are left out.</li><li><strong>Push</strong> "New payslip" when a payslip is confirmed. The amount is never part of the notification. A scheduled action runs every 15 minutes; payslips that existed before the module was installed are not announced.</li></ul>
+<h3 style="color:#4f46e5;margin-top:32px">Requirements</h3>
+<table class="table table-sm table-bordered" style="font-size:14px"><tbody><tr><td>Odoo</td><td>17.0 (Community or Enterprise)</td></tr><tr><td>Odoo modules</td><td><code>hr</code></td></tr><tr><td>MobileDoo addons</td><td><a href="https://github.com/MobileDoo/mobile_connector/tree/17.0" target="_blank"><code>mobile_connector</code></a> (same branch)</td></tr><tr><td>Client</td><td>the <a href="https://github.com/MobileDoo" target="_blank">MobileDoo</a> app for Android and iPhone</td></tr></tbody></table>
+<p>This branch targets <strong>Odoo 17</strong> only; use the branch of your Odoo version.</p>
+<h3 style="color:#4f46e5;margin-top:32px">Installation</h3>
+<pre style="background:#f6f8fa;padding:12px;border-radius:6px;font-size:13px;overflow:auto"><code>git clone --branch 17.0 https://github.com/MobileDoo/mobile_payroll.git
+git clone --branch 17.0 https://github.com/MobileDoo/mobile_connector.git
+# add the cloned folders to addons_path in odoo.conf, then:
+odoo -d &lt;database&gt; -i mobile_payroll --stop-after-init</code></pre>
+<p>The addon is the <code>mobile_payroll/</code> folder at the root of the repository, so the repository folder itself can go on <code>addons_path</code>.</p>
+<p><code>mobile_payroll</code> is <strong>not</strong> installed automatically: install it from <em>Apps</em> where the company needs it.</p>
+<p>To upgrade after pulling a newer version: <code>odoo -d &lt;database&gt; -u mobile_payroll --stop-after-init</code>.</p>
+<h3 style="color:#4f46e5;margin-top:32px">How it works</h3>
+<table class="table table-sm table-bordered" style="font-size:14px"><thead><tr><th>Endpoint</th><th>Request</th><th>Response</th></tr></thead><tbody><tr><td><code>/payroll/list</code></td><td>`{"scope": "mine"</td><td>"all", "offset"?, "limit"?, "query"?, "year"?}`</td><td><code>{records: [Payslip], total}</code></td></tr><tr><td><code>/payroll/get</code></td><td><code>{"id"}</code></td><td><code>Payslip</code> + <code>lines</code> + <code>gross</code></td></tr></tbody></table>
+<p><code>Payslip</code>: <code>id</code>, <code>name</code>, <code>number</code>, <code>employee_id</code>, <code>date_from</code>, <code>date_to</code>, <code>state</code>, <code>state_label</code>, <code>net</code> (<code>null</code> when the payroll system has no NET line) and <code>currency</code> (<code>symbol</code>, <code>position</code>, <code>decimals</code>).</p>
+<p>Models: <code>mobile.payroll.service</code> (queries and serialisation) and <code>mobile.payroll.notice</code> (remembers which payslips were announced so a payslip is pushed once).</p>
+<h4 style="margin-top:20px">Capabilities</h4>
+<table class="table table-sm table-bordered" style="font-size:14px"><thead><tr><th>Capability</th><th>Granted when</th></tr></thead><tbody><tr><td><code>view</code></td><td>the user has a linked employee (and <code>hr.payslip</code> exists)</td></tr><tr><td><code>manage</code></td><td>the user is a payroll officer or manager (OCA or Enterprise groups)</td></tr></tbody></table>
+<h3 style="color:#4f46e5;margin-top:32px">Security</h3>
+<ul><li>Employees do not have read access to <code>hr.payslip</code> in either payroll system, so <code>mine</code> reads with <code>sudo()</code> <strong>after</strong> checking that the payslip belongs to the caller's employee; the ownership check lives in the search domain.</li><li><code>all</code> runs with the caller's own rights, so Odoo's record rules and companies apply.</li><li>A payslip that does not exist and a payslip of somebody else both answer <code>403</code>, so nothing leaks.</li><li><code>mobile.payroll.notice</code> is restricted to system administrators.</li></ul>
+<h3 style="color:#4f46e5;margin-top:32px">The MobileDoo app</h3>
+<p>This addon is the Odoo 17 side of <strong>MobileDoo</strong>, a native app for Android and iPhone that connects to your own Odoo
+server (Community or Enterprise). Install <code>mobile_connector</code> and the addons of the features you use, then open the app and enter
+your server address.</p>
+<p>Website and help: <a href="https://mobiledoo.pages.dev/" target="_blank">https://mobiledoo.pages.dev/</a> · Source code:
+<a href="https://github.com/MobileDoo/mobile_payroll/tree/17.0" target="_blank">github.com/MobileDoo/mobile_payroll</a></p>
+</section>
