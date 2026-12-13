@@ -13,6 +13,8 @@ OCA `payroll` (both keep payslips in `hr.payslip`). Without payroll the module d
     'category': 'Human Resources/Payroll',
     'author': 'MobileDoo',
     'license': 'LGPL-3',
+    'website': 'https://mobiledoo.pages.dev/',
+    'images': ['static/description/banner.png'],
     'depends': ['mobile_connector', 'hr'],
     'data': [
         'security/ir.access.csv',
